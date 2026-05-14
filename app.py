@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import matplotlib.pyplot as plt
 
 # Page title
 st.set_page_config(
@@ -16,8 +17,67 @@ st.write(
     "to predict total litres of pure alcohol."
 )
 
-# Welcome image
-st.image("images/beer.jpg", caption="Welcome to Beer Prediction App", width="stretch")
+# EDA Dashboard
+df = pd.read_csv("beer-servings.csv")
+st.subheader("📊 Beer Servings Dataset Dashboard")
+
+# Dataset preview
+st.write("### Dataset Preview")
+st.dataframe(df.head())
+
+# Missing values
+st.write("### Missing Values")
+st.dataframe(
+    df.isnull()
+    .sum()
+    .reset_index()
+    .rename(columns={"index": "Column Name", 0: "Missing Values"})
+)
+
+# Histogram
+st.write("### Distribution of Alcohol Features")
+
+numeric_cols = [
+    "beer_servings",
+    "spirit_servings",
+    "wine_servings",
+    "total_litres_of_pure_alcohol",
+]
+
+fig, axes = plt.subplots(2, 2, figsize=(10, 8))
+df[numeric_cols].hist(ax=axes)
+st.pyplot(fig)
+
+# Correlation heatmap
+st.write("### Correlation Heatmap")
+
+corr = df[numeric_cols].corr()
+
+fig, ax = plt.subplots(figsize=(6, 4))
+
+im = ax.imshow(corr)
+
+ax.set_xticks(range(len(corr.columns)))
+ax.set_yticks(range(len(corr.columns)))
+
+ax.set_xticklabels(corr.columns, rotation=45)
+ax.set_yticklabels(corr.columns)
+
+plt.colorbar(im)
+
+st.pyplot(fig)
+
+# Scatter plot
+st.write("### Beer Servings vs Pure Alcohol")
+
+fig, ax = plt.subplots()
+
+ax.scatter(df["beer_servings"], df["total_litres_of_pure_alcohol"])
+
+ax.set_xlabel("Beer Servings")
+ax.set_ylabel("Total Litres of Pure Alcohol")
+
+st.pyplot(fig)
 
 # Load dataset using pd.read_csv
 df = pd.read_csv("beer-servings.csv")
